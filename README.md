@@ -26,7 +26,7 @@ cd emotion-project
 pip install -r requirements.txt
 python src/app.py
 
-### Dataset
+## Dataset
 FER2013 dataset from Kaggle
 
 ## Author

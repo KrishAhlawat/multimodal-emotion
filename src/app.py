@@ -1,6 +1,8 @@
 import cv2
 import numpy as np
 from tensorflow.keras.models import load_model
+import time
+prev_time = 0
 
 # =========================
 # Load Trained Model
@@ -55,15 +57,24 @@ while True:
 
         # Predict
         pred = model.predict(face, verbose=0)
+        confidence = np.max(pred)
         emotion = class_names[np.argmax(pred)]
+        
+        # Confidence Score
+        text = f"{emotion} ({confidence*100:.1f}%)"
+        cv2.putText(frame, text, (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0,255,0), 2)
+        
+        #FPS Counter
+        curr_time = time.time()
+        fps = 1 / (curr_time - prev_time)
+        prev_time = curr_time
+        cv2.putText(frame, f"FPS: {int(fps)}", (10,30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,0,0), 2)
 
         # Draw rectangle
         cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
 
         # Put text
-        cv2.putText(frame, emotion, (x, y-10),
-                    cv2.FONT_HERSHEY_SIMPLEX,
-                    0.9, (0, 255, 0), 2)
+        # cv2.putText(frame, emotion, (x, y-10), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
 
     # Show output
     cv2.imshow("Emotion Detection", frame)
@@ -72,8 +83,6 @@ while True:
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
 
-# =========================
 # Cleanup
-# =========================
 cap.release()
 cv2.destroyAllWindows()
